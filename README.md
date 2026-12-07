@@ -1,4 +1,4 @@
-# HOSSEIN.OS
+# Hossein Heydari
 
 Hossein Heydari’s AI engineering portfolio, built with React, TypeScript, Vite, React Router and MDX. The interactive neural core uses React Three Fiber and Three.js. All pages are rendered to HTML during the build.
 
@@ -38,7 +38,8 @@ Vite’s `base` and React Router use the repository subpath. Build output includ
 
 ## Interaction and performance
 
-- The hero uses 6,400 procedurally arranged particles on capable desktop devices and 2,400 in the lighter desktop profile. It uses three draw calls, capped device pixel ratio, and a lazy chunk. Rendering pauses offscreen or in hidden tabs.
+- The hero uses 6,400 procedurally arranged particles on capable desktop devices and 2,400 in the lighter desktop profile. A grooved shell shades cyan and violet under separate lights, with depth-tested particle layers. It uses four draw calls, a capped device pixel ratio, and a lazy chunk. Rendering pauses offscreen or in hidden tabs.
+- Scrolling moves the camera toward the core, turns the shell, disperses particles, and draws a signal into Selected work. The core pulse also travels over the shell.
 - Viewports narrower than 720 px, reduced-motion mode, and browsers without a usable WebGL 2 context show a WebP capture of the same scene. Main content and links are present in the static HTML.
 - The portfolio assistant searches structured site content locally. It supports project names, technologies, experience, education, and contact questions. It sends no requests.
 - The TeamDocs walkthrough, skill filters, conceptual detection and segmentation overlays, and timeline details support keyboard controls.
@@ -54,5 +55,5 @@ The page shows documented implementation and validation status. Live model-provi
 
 - Clean `npm ci`, Oxlint, and the production TypeScript/Vite build passed.
 - A static HTTP server served the build from the exact GitHub Pages repository subpath. Chromium checked all 13 content routes, direct case-study refresh, the 404 page, sitemap and social image.
-- Browser checks exercised the WebGL scene, pulse control, simulated WebGL context loss, navigation, TeamDocs routing, the segmentation overlay, the skill filter, timeline details, assistant questions and unknown-answer handling, the resume download, and the local safety demo asset.
+- Browser checks exercised the WebGL scene, pulse control, simulated WebGL context loss, navigation, TeamDocs routing, the replayable TeamDocs signal, the segmentation overlay and stacking controls, the skill filter, timeline details, assistant questions and unknown-answer handling, the resume download, and the local safety demo in its monitor frame.
 - Responsive checks covered 320, 390, 768, and 1024 px with reduced motion. The mobile menu was checked below 800 px. With JavaScript disabled, the home content, resume link, and rendered technical article were visible.

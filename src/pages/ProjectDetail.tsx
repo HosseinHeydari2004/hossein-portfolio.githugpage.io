@@ -41,7 +41,16 @@ export default function ProjectDetail({ project }: { project: Project }) {
       </div>
       {project.recording && <section className="case-recording" aria-labelledby="recording-heading">
         <h2 id="recording-heading">Recorded demo</h2>
-        <video aria-label={`${project.title} recorded demonstration`} controls playsInline preload="none" src={`${import.meta.env.BASE_URL}assets/${project.recording}`} />
+        {project.slug === 'safety-monitoring' ? (
+          <figure className="recording-monitor">
+            <div className="monitor-screen">
+              <video aria-label={`${project.title} recorded demonstration`} controls playsInline preload="none"
+                poster={`${import.meta.env.BASE_URL}assets/safety-demo-poster.webp`}
+                src={`${import.meta.env.BASE_URL}assets/${project.recording}`} />
+            </div>
+            <div className="monitor-stand" aria-hidden="true"><span /></div>
+          </figure>
+        ) : <video aria-label={`${project.title} recorded demonstration`} controls playsInline preload="none" src={`${import.meta.env.BASE_URL}assets/${project.recording}`} />}
         <p>Silent screen recording from the project repository. The technical approach below describes the pipeline shown.</p>
       </section>}
       <ProjectEvidence project={project} />

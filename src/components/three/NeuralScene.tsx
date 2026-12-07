@@ -1,25 +1,30 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { AdditiveBlending, Group, MathUtils, Vector2 } from 'three'
+import CoreShell from './CoreShell'
+import { shellPoint, turn } from './coreGeometry'
+import type { CoreUniforms } from './coreGeometry'
 import type { RefObject } from 'react'
 
-export type CoreInput = { x: number; y: number; pulse: number; scroll: number }
+export type CoreInput = { x: number; y: number; pulse: number; pulseX: number; pulseY: number; scroll: number }
 
 const vertexShader = `
   attribute float aSeed;
   attribute float aLayer;
   uniform float uTime, uPulse, uScroll, uDpr;
-  uniform vec2 uPointer;
+  uniform vec2 uPointer, uPulseOrigin;
   varying float vSeed, vLight, vLayer;
   void main(){
     vec3 p = position;
     float radius = length(p);
-    float wave = exp(-24.0 * pow(length(p.xy - uPointer) - uPulse, 2.0)) * step(0.0, uPulse);
+    float wave = exp(-24.0 * pow(length(p.xy - uPulseOrigin) - uPulse, 2.0)) * step(0.0, uPulse);
     float prox = exp(-4.3 * length(p.xy - uPointer));
     p *= 1.0 + wave * 0.075 + sin(uTime * 1.25 + aSeed * 6.283) * 0.016;
     p.xy += (p.xy - uPointer) * prox * 0.16;
-    p *= 1.0 + uScroll * (0.16 + aSeed * aSeed * 0.44);
-    p.y += uScroll * 0.42 * sin(aSeed * 26.0 + radius);
+    float release = uScroll * smoothstep(0.46, 1.0, aSeed);
+    p.x -= release * (0.53 + 0.14 * sin(aSeed * 24.0));
+    p.y -= release * (1.30 + aSeed * 0.68);
+    p.z += release * (radius - 0.7);
     vec4 projected = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * projected;
     gl_PointSize = uDpr * (2.3 + 4.1 * pow(aSeed, 11.0) + 2.8 * wave) * (7.5 / -projected.z);
@@ -52,19 +57,15 @@ function makeCore(count: number) {
   const layers = new Float32Array(count)
   const filaments: number[] = []
   const orbits: number[] = []
-  const tau = Math.PI * 2
 
-  function position(t: number, phase: number, width: number) {
-    const twist = 2 * t + phase
-    const radius = 1.29 + 0.16 * Math.cos(3 * t + 0.65) + width * Math.cos(twist)
-    return [radius * Math.cos(t), 0.86 * radius * Math.sin(t), width * Math.sin(twist) + 0.26 * Math.sin(2 * t)]
-  }
   for (let i = 0; i < count; i++) {
     seeds[i] = random()
-    const phase = random() * tau
-    const t = random() * tau
-    const width = (0.09 + 0.56 * Math.sqrt(random())) * (0.8 + 0.2 * Math.cos(3 * t))
-    const next = position(t, phase, width)
+    const phase = random() * turn
+    const t = random() * turn
+    const layer = i % 3
+    const width = 0.91 + 0.35 * layer + 0.4 * random()
+    const next = shellPoint(t, phase, width)
+    next[2] += (layer - 1) * 0.24
     if (i % 23 === 0) {
       next[0] *= 0.46 * random()
       next[1] *= 0.46 * random()
@@ -72,14 +73,14 @@ function makeCore(count: number) {
     }
     layers[i] = 0.51 + 0.44 * Math.sin(t + 0.45) + 0.16 * Math.cos(phase)
     points.set(next, i * 3)
-    if (i % 19 === 0 && i % 23 !== 0) filaments.push(...next, ...position(t + 0.086 + 0.14 * seeds[i], phase + 0.16, width))
+    if (i % 19 === 0 && i % 23 !== 0) filaments.push(...next, ...shellPoint(t + 0.086 + 0.14 * seeds[i], phase + 0.16, width))
   }
   for (let ring = 0; ring < 3; ring++) {
     const radius = 1.91 + ring * 0.18
     const orbitalPoint = (t: number) => [radius * Math.cos(t), radius * Math.sin(t) * (0.47 + ring * 0.17), 0.55 * Math.sin(t + ring)]
     for (let i = 0; i < 144; i++) {
       if ((i + ring * 9) % 70 > 56) continue
-      orbits.push(...orbitalPoint(i * tau / 144), ...orbitalPoint((i + 1) * tau / 144))
+      orbits.push(...orbitalPoint(i * turn / 144), ...orbitalPoint((i + 1) * turn / 144))
     }
   }
   return { points, seeds, layers, filaments: new Float32Array(filaments), orbits: new Float32Array(orbits) }
@@ -88,14 +89,14 @@ function makeCore(count: number) {
 function Core({ input, lite, onReady }: { input: RefObject<CoreInput>; lite: boolean; onReady: () => void }) {
   const shape = useMemo(() => makeCore(lite ? 2400 : 6400), [lite])
   const group = useRef<Group>(null)
-  const uniforms = useMemo(() => ({
+  const uniforms = useMemo<CoreUniforms>(() => ({
     uTime: { value: 0 }, uPulse: { value: -1 }, uScroll: { value: 0 },
-    uDpr: { value: 1 }, uPointer: { value: new Vector2(8, 8) },
+    uDpr: { value: 1 }, uPointer: { value: new Vector2(8, 8) }, uPulseOrigin: { value: new Vector2() },
   }), [])
   const ready = useRef(false)
   const time = useRef(0)
 
-  useFrame(({ gl }, delta) => {
+  useFrame(({ gl, camera }, delta) => {
     if (!group.current) return
     const state = input.current
     const dt = Math.min(delta, 0.05)
@@ -106,9 +107,13 @@ function Core({ input, lite, onReady }: { input: RefObject<CoreInput>; lite: boo
     uniforms.uScroll.value = MathUtils.damp(uniforms.uScroll.value, state.scroll, 5, dt)
     uniforms.uDpr.value = gl.getPixelRatio()
     uniforms.uPointer.value.set(state.x * 2.1, state.y * 2.1)
+    uniforms.uPulseOrigin.value.set(state.pulseX * 1.9, state.pulseY * 1.9)
+    const scroll = uniforms.uScroll.value
+    camera.position.z = 7.5 - scroll * 0.53
+    group.current.position.y = -0.21 * scroll
     group.current.rotation.x = MathUtils.damp(group.current.rotation.x, 0.24 + (Math.abs(state.y) <= 1 ? state.y * 0.22 : 0), 3.5, dt)
-    group.current.rotation.y = MathUtils.damp(group.current.rotation.y, Math.sin(time.current * 0.29) * 0.22 + (Math.abs(state.x) <= 1 ? state.x * 0.31 : 0) + state.scroll * 1.3, 3.5, dt)
-    group.current.rotation.z = -0.41 + Math.sin(time.current * 0.33) * 0.13 + state.scroll * 0.45
+    group.current.rotation.y = MathUtils.damp(group.current.rotation.y, Math.sin(time.current * 0.29) * 0.22 + (Math.abs(state.x) <= 1 ? state.x * 0.31 : 0) + scroll * 1.55, 3.5, dt)
+    group.current.rotation.z = -0.41 + Math.sin(time.current * 0.33) * 0.13 + scroll * 0.48
     if (!ready.current) {
       ready.current = true
       onReady()
@@ -117,6 +122,7 @@ function Core({ input, lite, onReady }: { input: RefObject<CoreInput>; lite: boo
 
   return (
     <group ref={group} rotation={[0.24, 0, -0.41]}>
+      <CoreShell lite={lite} uniforms={uniforms} />
       <points frustumCulled={false}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[shape.points, 3]} />

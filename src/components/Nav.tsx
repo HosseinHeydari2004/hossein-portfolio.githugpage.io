@@ -51,7 +51,7 @@ export default function Nav() {
       <div className="container nav-inner">
         <Link to="/" className="nav-brand" onClick={() => setOpen(false)}>
           <span className="brand-mark" aria-hidden="true">⌬</span>
-          <span>HOSSEIN<span className="brand-suffix">.OS</span></span>
+          <span>{profile.name}</span>
         </Link>
         <button ref={toggle} type="button" className="nav-toggle" aria-expanded={open} aria-controls="primary-nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
         <nav id="primary-nav" className={open ? 'nav-links nav-open' : 'nav-links'} aria-label="Main navigation">

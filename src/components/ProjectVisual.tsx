@@ -1,24 +1,20 @@
 import { useState } from 'react'
 import type { Project } from '../data/projects'
 import Architecture from './Architecture'
+import SegmentationLayers from './SegmentationLayers'
 
 export default function ProjectVisual({ project, interactive = false }: { project: Project; interactive?: boolean }) {
   const [overlay, setOverlay] = useState(true)
   if (project.details) return <Architecture system={project.details.system} interactive={interactive && project.details.system === 'teamdocs'} />
-  if (project.slug === 'kidney-stone-segmentation' || project.slug === 'safety-monitoring' || project.slug === 'rice-classification') {
-    const medical = project.slug === 'kidney-stone-segmentation'
+  if (project.slug === 'kidney-stone-segmentation') return <SegmentationLayers interactive={interactive} />
+  if (project.slug === 'safety-monitoring' || project.slug === 'rice-classification') {
     const safety = project.slug === 'safety-monitoring'
     return (
       <figure className={`visual-study visual-${project.slug}`}>
-        <figcaption className="architecture-caption"><span>{medical ? 'Segmentation' : safety ? 'Object detection' : 'Image classification'}</span><span>Illustration</span></figcaption>
+        <figcaption className="architecture-caption"><span>{safety ? 'Object detection' : 'Image classification'}</span><span>Illustration</span></figcaption>
         <div className="visual-study-plot">
           <svg viewBox="0 0 360 160" aria-hidden="true">
-            {medical ? <>
-              <ellipse cx="180" cy="80" rx="122" ry="62" className="visual-outer" />
-              <path className="visual-object" d="M92 66 Q95 42 122 40 Q148 38 151 61 Q151 72 135 82 Q131 87 133 102 Q115 118 101 106 Q86 91 92 66Z M268 66 Q265 42 238 40 Q212 38 209 61 Q209 72 225 82 Q229 87 227 102 Q245 118 259 106 Q274 91 268 66Z" />
-              <circle cx="180" cy="103" r="13" className="visual-outer" />
-              {overlay && <g className="visual-overlay"><path d="M235 70 Q250 66 252 78 Q249 89 238 86 Q230 83 235 70Z" /><path d="M253 79H291L311 60" fill="none" /></g>}
-            </> : safety ? <>
+            {safety ? <>
               <path className="visual-outer" d="M22 124H338 M59 124V44H301V124 M87 44V124 M273 44V124 M59 63H301 M141 124L155 99H207L222 124" fill="none" />
               <g className="visual-object"><circle cx="123" cy="68" r="10" /><path d="M110 118V90L115 80H132L137 90V118H128V101H120V118Z" /><circle cx="233" cy="78" r="8" /><path d="M221 117V96L226 88H240L245 98V117H238V104H229V117Z" /></g>
               {overlay && <g className="visual-overlay"><rect x="101" y="51" width="46" height="73" rx="3" /><rect x="213" y="63" width="42" height="61" rx="3" /></g>}
@@ -30,7 +26,7 @@ export default function ProjectVisual({ project, interactive = false }: { projec
             </>}
           </svg>
         </div>
-        {interactive && (medical || safety) && <div className="overlay-control"><button type="button" aria-pressed={overlay} onClick={() => setOverlay(!overlay)}>{medical ? 'Segmentation overlay' : 'Detection overlay'}</button></div>}
+        {interactive && safety && <div className="overlay-control"><button type="button" aria-pressed={overlay} onClick={() => setOverlay(!overlay)}>Detection overlay</button></div>}
       </figure>
     )
   }

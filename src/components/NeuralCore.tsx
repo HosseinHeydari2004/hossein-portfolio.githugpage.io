@@ -12,9 +12,9 @@ class GraphicsBoundary extends Component<{ children: ReactNode; onFail: () => vo
   render() { return this.state.failed ? null : this.props.children }
 }
 
-export default function NeuralCore() {
+export default function NeuralCore({ onScrollProgress }: { onScrollProgress: (progress: number) => void }) {
   const host = useRef<HTMLDivElement>(null)
-  const input = useRef<CoreInput>({ x: 8, y: 8, pulse: -Infinity, scroll: 0 })
+  const input = useRef<CoreInput>({ x: 8, y: 8, pulse: -Infinity, pulseX: 0, pulseY: 0, scroll: 0 })
   const [enabled, setEnabled] = useState(false)
   const [visible, setVisible] = useState(false)
   const [scheduled, setScheduled] = useState(false)
@@ -44,28 +44,45 @@ export default function NeuralCore() {
   useEffect(() => {
     if (!enabled || failed || !host.current) return
     const hostElement = host.current
+    const sceneInput = input.current
     let inView = false
+    let frame = 0
+    const updateScroll = () => {
+      frame = 0
+      const { top, height } = hostElement.getBoundingClientRect()
+      const progress = Math.min(1, Math.max(0, (Math.min(190, height * 0.38) - top) / (height * 0.77)))
+      if (sceneInput.scroll === progress) return
+      sceneInput.scroll = progress
+      onScrollProgress(progress)
+    }
+    const queueScroll = () => {
+      if (!frame) frame = requestAnimationFrame(updateScroll)
+    }
     const sync = () => setVisible(inView && !document.hidden)
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting
       if (inView) setScheduled(true)
+      queueScroll()
       sync()
     })
     observer.observe(hostElement)
-    const scroll = () => {
-      if (inView) input.current.scroll = Math.min(1, Math.max(0, -hostElement.getBoundingClientRect().top / hostElement.offsetHeight))
-    }
     const loseContext = () => setFailed(true)
     hostElement.addEventListener('webglcontextlost', loseContext, true)
-    window.addEventListener('scroll', scroll, { passive: true })
+    window.addEventListener('scroll', queueScroll, { passive: true })
+    window.addEventListener('resize', queueScroll)
+    queueScroll()
     document.addEventListener('visibilitychange', sync)
     return () => {
       observer.disconnect()
       hostElement.removeEventListener('webglcontextlost', loseContext, true)
-      window.removeEventListener('scroll', scroll)
+      window.removeEventListener('scroll', queueScroll)
+      window.removeEventListener('resize', queueScroll)
+      cancelAnimationFrame(frame)
+      sceneInput.scroll = 0
+      onScrollProgress(0)
       document.removeEventListener('visibilitychange', sync)
     }
-  }, [enabled, failed])
+  }, [enabled, failed, onScrollProgress])
 
   function trackPointer(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType === 'touch') return
@@ -89,10 +106,12 @@ export default function NeuralCore() {
         </div>
         <span className="core-reticle" aria-hidden="true" />
         {enabled && ready && !failed && <button className="core-pulse" type="button" onClick={(event) => {
-          if (event.detail === 0 || Math.abs(input.current.x) > 1) {
-            input.current.x = 0
-            input.current.y = 0
-          }
+          const bounds = event.currentTarget.getBoundingClientRect()
+          const x = (event.clientX - bounds.left) / bounds.width * 2 - 1
+          const y = 1 - (event.clientY - bounds.top) / bounds.height * 2
+          const fromCore = event.detail > 0 && Math.hypot(x, y) < 0.94
+          input.current.pulseX = fromCore ? x : 0
+          input.current.pulseY = fromCore ? y : 0
           input.current.pulse = performance.now()
         }}><span>⌁ Pulse core</span></button>}
       </div>
