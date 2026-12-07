@@ -15,3 +15,17 @@ export const expertise = [
   { title: 'Backend and deployment', items: 'Python, FastAPI, pytest, Docker' },
   { title: 'Machine learning and computer vision', items: 'PyTorch, scikit-learn, NumPy, OpenCV' },
 ]
+
+export const experience = {
+  organization: 'Vexonova · AI Builders Iran',
+  title: 'Co-Founder & Technical Lead (LLM Team)',
+  start: 'June 2026',
+  type: 'Volunteer',
+  summary: 'Coordinate the LLM team’s open-source work on document ingestion, retrieval, and answer generation.',
+  responsibilities: [
+    'Design RAG components and review code across the LLM workstream.',
+    'Contribute to Pydantic output schemas, FastAPI integration, and Docker packaging.',
+  ],
+}
+
+export const education = 'B.Sc. in Computer Engineering, Islamic Azad University · Expected 2027'

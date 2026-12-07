@@ -48,6 +48,7 @@ function escapeHtml(text: string) {
 
 export default defineConfig({
   base: '/hossein-portfolio.githugpage.io/',
+  build: { manifest: true },
   plugins: [
     {
       enforce: 'pre',

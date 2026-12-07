@@ -1,18 +1,31 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
+import type { ComponentType } from 'react'
 import { Link, Routes, Route, useLocation } from 'react-router-dom'
 import Nav from './components/Nav'
+import PointerEffects from './components/PointerEffects'
 import Home from './pages/Home'
 import { profile } from './data/profile'
-import { featuredProjects } from './data/projects'
+import { projects } from './data/projects'
+import type { Project } from './data/projects'
 import { pageMetadata, pagesSite } from './data/site'
 import { diceLoss } from './data/writing'
 
-const Projects = lazy(() => import('./pages/Projects'))
-const ProjectDetail = lazy(() => import('./pages/ProjectDetail'))
-const Writing = lazy(() => import('./pages/Writing'))
-const Article = lazy(() => import('./pages/Article'))
+type RouteViews = {
+  Projects: ComponentType
+  ProjectDetail: ComponentType<{ project: Project }>
+  Writing: ComponentType
+  Article: ComponentType
+}
 
-export default function App() {
+const lazyViews: RouteViews = {
+  Projects: lazy(() => import('./pages/Projects')),
+  ProjectDetail: lazy(() => import('./pages/ProjectDetail')),
+  Writing: lazy(() => import('./pages/Writing')),
+  Article: lazy(() => import('./pages/Article')),
+}
+
+export default function App({ views = lazyViews }: { views?: RouteViews }) {
+  const { Projects, ProjectDetail, Writing, Article } = views
   const { pathname, hash } = useLocation()
   const mainRef = useRef<HTMLElement>(null)
   const previous = useRef<string | null>(null)
@@ -54,12 +67,13 @@ export default function App() {
         mainRef.current?.focus()
       }}>Skip to content</a>
       <Nav />
+      <PointerEffects />
       <main id="main-content" ref={mainRef} tabIndex={-1}>
         <Suspense fallback={<p className="container loading" role="status">Loading page…</p>}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/projects" element={<Projects />} />
-            {featuredProjects.map((project) => (
+            {projects.map((project) => (
               <Route key={project.slug} path={`/projects/${project.slug}`} element={<ProjectDetail project={project} />} />
             ))}
             <Route path="/writing" element={<Writing />} />

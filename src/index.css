@@ -14,15 +14,15 @@
 
 :root {
   color-scheme: dark;
-  --canvas: #101211;
-  --surface: #151815;
-  --panel: #1a1e1a;
-  --line: #333a34;
-  --line-strong: #51604b;
-  --text: #f0f3eb;
-  --muted: #b1b8ae;
-  --accent: #d7f991;
-  --accent-ink: #1a2412;
+  --canvas: #080B12;
+  --surface: #101522;
+  --panel: #171D2C;
+  --line: #242C3C;
+  --line-strong: #3B465D;
+  --text: #F5F7FF;
+  --muted: #A3B1C6;
+  --accent: #5CEBFF;
+  --accent-ink: #06151B;
   --sans: "Manrope", "Segoe UI", system-ui, sans-serif;
   --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;

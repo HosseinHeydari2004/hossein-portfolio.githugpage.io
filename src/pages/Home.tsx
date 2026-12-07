@@ -1,84 +1,115 @@
 import { Link } from 'react-router-dom'
-import Architecture from '../components/Architecture'
+import { useEffect, useRef } from 'react'
+import Expertise from '../components/Expertise'
+import NeuralCore from '../components/NeuralCore'
+import PortfolioAssistant from '../components/PortfolioAssistant'
 import ProjectCard from '../components/ProjectCard'
+import ResumeLink from '../components/ResumeLink'
 import WritingLink from '../components/WritingLink'
-import { expertise, profile } from '../data/profile'
-import { featuredProjects } from '../data/projects'
+import { education, experience, profile } from '../data/profile'
+import { featuredProjects, visionProjects } from '../data/projects'
+
+function Arrow({ direction = 'external' }: { direction?: 'external' | 'down' }) {
+  return <span aria-hidden="true" className={`arrow arrow-${direction}`} />
+}
 
 export default function Home() {
+  const content = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('in-view')
+        observer.unobserve(entry.target)
+      })
+    }, { threshold: 0.12 })
+    content.current?.querySelectorAll('[data-reveal]').forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <>
-      <section className="hero">
-        <div className="container hero-layout">
-          <div className="hero-copy">
-            <p className="eyebrow hero-label"><i aria-hidden="true" /> AI Engineer</p>
-            <h1>Hossein<br /> Heydari<span>.</span></h1>
-            <p className="hero-lede">I build AI systems that show where their answers come from.</p>
-            <p className="hero-context">LLM applications, retrieval systems, and tool-using agents for technical documents, code, and multilingual sources.</p>
-            <div className="actions">
-              <Link to="/#work" className="button button-primary">Explore my work <span className="arrow arrow-down" aria-hidden="true" /></Link>
-              <a href={profile.github} className="button button-quiet">View GitHub <span className="arrow arrow-external" aria-hidden="true" /></a>
-            </div>
-          </div>
-          <Architecture system="teamdocs" interactive />
-        </div>
-      </section>
-
-      <section id="work" className="section container" aria-labelledby="work-heading">
-        <div className="section-heading">
-          <h2 id="work-heading">Selected projects</h2>
-          <Link className="text-link" to="/projects">All projects <span className="arrow arrow-external" aria-hidden="true" /></Link>
-        </div>
-        <div className="project-showcase">
-          {featuredProjects.map((project) => <ProjectCard key={project.slug} project={project} />)}
-        </div>
-      </section>
-
-      <section className="section about-section" id="about" aria-labelledby="about-heading">
+    <div className="home" ref={content}>
+      <section className="hero" aria-labelledby="home-heading">
         <div className="container">
-          <div className="about-layout">
-            <h2 id="about-heading">About me</h2>
-            <div className="about-body">
-              <p className="about-intro">I’m a Computer Engineering student at Islamic Azad University. I work on the parts of AI systems that make answers easier to verify, from how documents enter an index to how a citation leads back to the source.</p>
-              <div className="experience">
-                <p className="eyebrow">June 2026 – Present · Volunteer</p>
-                <h3>LLM workstream at VEXONOVA</h3>
-                <p>I lead LLM development across open-source projects at VEXONOVA (AI Builders Iran), contributing to RAG pipelines, structured outputs, architecture, code review, and API and Docker packaging.</p>
-                <a className="text-link" href={profile.organization}>VEXONOVA on GitHub <span className="arrow arrow-external" aria-hidden="true" /></a>
+          <div className="hero-layout">
+            <div className="hero-copy">
+              <p className="eyebrow hero-label"><i aria-hidden="true" /> HOSSEIN HEYDARI <span /> AI ENGINEER</p>
+              <h1 id="home-heading"><span>I build</span>{' '}<span>intelligent</span>{' '}<span>systems.</span></h1>
+              <p className="hero-context">I work on computer vision, deep learning, and LLM applications that retrieve evidence and show their sources.</p>
+              <div className="actions">
+                <Link to="/#work" className="button button-primary magnetic">Explore projects <Arrow direction="down" /></Link>
+                <ResumeLink className="button button-quiet magnetic" />
               </div>
+              <div className="hero-secondary"><a href={profile.github}>GitHub <Arrow /></a><Link to="/#contact">Contact <Arrow /></Link></div>
             </div>
+            <NeuralCore />
           </div>
-          <div className="expertise">
-            <h3>Technical expertise</h3>
-            <dl>
-              {expertise.map(({ title, items }) => <div key={title}><dt>{title}</dt><dd>{items}</dd></div>)}
-            </dl>
+          <div className="hero-edge">
+            <Link to="/#work"><span aria-hidden="true">↓</span> Scroll to work</Link>
+            <span className="system-status"><i aria-hidden="true" /> System online</span>
           </div>
         </div>
       </section>
 
-      <section className="section container" aria-labelledby="writing-heading">
+      <section id="work" className="section container" aria-labelledby="work-heading" data-reveal>
         <div className="section-heading">
-          <h2 id="writing-heading">Technical writing</h2>
-          <Link className="text-link" to="/writing">Writing index <span className="arrow arrow-external" aria-hidden="true" /></Link>
+          <h2 id="work-heading">Selected work<span>.</span></h2>
+          <Link className="text-link" to="/projects/">All projects <Arrow /></Link>
         </div>
+        <div className="project-showcase home-showcase">
+          {[...featuredProjects, ...visionProjects].map((project) => <ProjectCard key={project.slug} project={project} />)}
+        </div>
+      </section>
+
+      <section className="section about-section" id="about" aria-labelledby="about-heading" data-reveal>
+        <div className="container about-layout">
+          <div>
+            <h2 id="about-heading">About me<span>.</span></h2>
+            <p className="about-intro">I’m a Computer Engineering student at Islamic Azad University. I work on the parts of AI systems that make answers easier to verify, from how documents enter an index to how a citation leads back to the source.</p>
+            <p className="about-education">{education}</p>
+          </div>
+          <div className="about-visual" aria-hidden="true"><div /><div /><div /></div>
+        </div>
+      </section>
+
+      <Expertise />
+
+      <section id="experience" className="section experience-section" aria-labelledby="experience-heading" data-reveal>
+        <div className="container">
+          <div className="section-heading"><h2 id="experience-heading">Experience<span>.</span></h2></div>
+          <div className="timeline">
+            <p className="eyebrow"><time dateTime="2026-06">{experience.start}</time> – Present · {experience.type}</p>
+            <article>
+              <p className="eyebrow">{experience.organization}</p>
+              <h3>{experience.title}</h3>
+              <p>{experience.summary}</p>
+              <details><summary>Responsibilities</summary><ul>{experience.responsibilities.map((item) => <li key={item}>{item}</li>)}</ul></details>
+              <a className="text-link" href={profile.organization}>Vexonova on GitHub <Arrow /></a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section container" aria-labelledby="writing-heading" data-reveal>
+        <div className="section-heading"><h2 id="writing-heading">Technical writing<span>.</span></h2><Link className="text-link" to="/writing/">Writing index <Arrow /></Link></div>
         <WritingLink />
       </section>
 
       <section id="contact" className="contact" aria-labelledby="contact-heading">
         <div className="container contact-inner">
           <div>
-            <h2 id="contact-heading">Get in touch<span>.</span></h2>
+            <h2 id="contact-heading">Let’s build<br />what’s next<span>.</span></h2>
             <p>For AI engineering work, open-source collaboration, or questions about a project.</p>
-            <a className="button button-primary" href={`mailto:${profile.email}`}>Email me <span className="arrow arrow-external" aria-hidden="true" /></a>
+            <div className="actions"><a className="button button-primary" href={`mailto:${profile.email}`}>Email me <Arrow /></a><ResumeLink /></div>
           </div>
-          <ul className="contact-links">
-            <li><a href={profile.github}>GitHub <span className="arrow arrow-external" aria-hidden="true" /></a></li>
-            <li><a href={profile.linkedin}>LinkedIn <span className="arrow arrow-external" aria-hidden="true" /></a></li>
-            <li><a href={profile.telegram}>Telegram <span className="arrow arrow-external" aria-hidden="true" /></a></li>
-          </ul>
+          <div><ul className="contact-links">
+            <li><a href={profile.github}>GitHub <Arrow /></a></li>
+            <li><a href={profile.linkedin}>LinkedIn <Arrow /></a></li>
+            <li><a href={profile.telegram}>Telegram <Arrow /></a></li>
+          </ul><PortfolioAssistant /></div>
         </div>
       </section>
-    </>
+    </div>
   )
 }

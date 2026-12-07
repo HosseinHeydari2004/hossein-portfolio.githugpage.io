@@ -1,11 +1,11 @@
-import { featuredProjects } from './projects.ts'
+import { projects } from './projects.ts'
 import { diceLoss } from './writing.ts'
 
 export const pageMetadata = [
   {
     path: '/',
     title: 'Hossein Heydari | AI Engineer',
-    description: 'Hossein Heydari builds LLM applications, retrieval systems, and AI agents with traceable sources.',
+    description: 'Hossein Heydari builds source-grounded LLM and RAG applications and works with computer vision and deep learning.',
   },
   {
     path: '/projects',
@@ -22,7 +22,7 @@ export const pageMetadata = [
     title: `${diceLoss.title} | Hossein Heydari`,
     description: diceLoss.summary,
   },
-  ...featuredProjects.map((project) => ({
+  ...projects.map((project) => ({
     path: `/projects/${project.slug}`,
     title: `${project.title} | Hossein Heydari`,
     description: project.description,

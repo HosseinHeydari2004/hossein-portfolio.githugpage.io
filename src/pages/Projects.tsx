@@ -1,5 +1,5 @@
 import ProjectCard from '../components/ProjectCard'
-import { featuredProjects, projects } from '../data/projects'
+import { featuredProjects, projects, visionProjects } from '../data/projects'
 
 export default function Projects() {
   return (
@@ -9,11 +9,11 @@ export default function Projects() {
         <p>Engineering case studies and experiments in retrieval, agent workflows, and applied machine learning.</p>
       </header>
       <div className="project-showcase">
-        {featuredProjects.map((project) => <ProjectCard key={project.slug} project={project} level="h2" />)}
+        {[...featuredProjects, ...visionProjects].map((project) => <ProjectCard key={project.slug} project={project} level="h2" />)}
       </div>
       <h2 className="archive-heading">Project archive</h2>
       <div className="archive-grid">
-        {projects.filter((project) => !project.details).map((project) => <ProjectCard key={project.slug} project={project} />)}
+        {projects.filter((project) => !project.details && !visionProjects.includes(project)).map((project) => <ProjectCard key={project.slug} project={project} />)}
       </div>
     </section>
   )

@@ -1,10 +1,10 @@
-# Hossein Heydari · AI Engineering Portfolio
+# HOSSEIN.OS
 
-An English-language portfolio built with React, TypeScript, Vite, and React Router. Project and contact data live in `src/data/`. The Dice & Combo Loss note lives in `src/content/articles/` and uses MDX with build-time KaTeX rendering.
+Hossein Heydari’s AI engineering portfolio, built with React, TypeScript, Vite, React Router and MDX. The interactive neural core uses React Three Fiber and Three.js. All pages are rendered to HTML during the build.
 
 ## Run locally
 
-Requires Node.js 24 and npm.
+Requires Node.js 24 and npm. No environment variables or API keys are required.
 
 ```sh
 npm ci
@@ -16,16 +16,43 @@ npm run preview
 
 Open the URL Vite prints with the repository base path, `/hossein-portfolio.githugpage.io/`.
 
-## GitHub Pages
+## Deploy to GitHub Pages
 
-In the repository’s **Settings → Pages**, select **GitHub Actions** as the source. The existing workflow builds and publishes `dist/` on pushes to `main` or manual runs. The production build writes an HTML entry with its own metadata for every portfolio route and a `404.html` entry for unmatched URLs. This supports opening or refreshing nested pages on static hosting.
+Copy the source files in this archive to the existing repository root, including the `.github` directory. In **Settings → Pages**, select **GitHub Actions** as the source. Push to `main` or run **Deploy to GitHub Pages** manually. The workflow builds with Node 24 and publishes `dist/`.
 
-When changing the deployment location, update the Vite `base` in `vite.config.ts` and the public URL in `src/data/site.ts`. React Router takes its base path directly from Vite.
+Vite’s `base` and React Router use the repository subpath. Build output includes individual page HTML for direct visits and refreshes, a `404.html` entry, and `sitemap.xml`. For a different deployment address, update the Vite `base`, `pagesSite` in `src/data/site.ts`, and the absolute social metadata URLs in `index.html`.
 
-## Interface
+## Project structure
 
-The TeamDocs routing walkthrough is an interactive explanation of the architecture. Its controls highlight the paths for documentation, GitHub, or both. The diagrams and motion are rendered locally with SVG and CSS, and the diagrams remain readable with reduced motion enabled.
+| Path | Contents |
+| --- | --- |
+| `src/pages/` | Home, project gallery, case studies, writing, and article routes |
+| `src/components/` | Navigation, architecture walkthroughs, skill map, assistant, and UI controls |
+| `src/components/three/` | Procedural geometry, particle shaders, and scroll and pointer motion |
+| `src/data/` | Profile, experience, projects, writing, and route metadata |
+| `src/content/articles/` | The existing Dice & Combo Loss note, rendered with MDX and KaTeX |
+| `src/assets/fonts/` | Self-hosted Manrope and Space Grotesk |
+| `public/assets/` | Resume PDF, static neural-core image, social preview, and local recordings |
+| `scripts/prerender.mjs` | Static HTML and sitemap generation |
+| `.github/workflows/deploy.yml` | Existing GitHub Pages build and deployment workflow |
 
-The writing index is at `/writing/` and the existing article remains at `/notes/dice-loss/`. The case studies use the project records in `src/data/projects.ts`.
+## Interaction and performance
 
-Space Grotesk and Manrope are self-hosted Latin variable fonts. Their Open Font License files are under `public/licenses/`.
+- The hero uses 6,400 procedurally arranged particles on capable desktop devices and 2,400 in the lighter desktop profile. It uses three draw calls, capped device pixel ratio, and a lazy chunk. Rendering pauses offscreen or in hidden tabs.
+- Viewports narrower than 720 px, reduced-motion mode, and browsers without a usable WebGL 2 context show a WebP capture of the same scene. Main content and links are present in the static HTML.
+- The portfolio assistant searches structured site content locally. It supports project names, technologies, experience, education, and contact questions. It sends no requests.
+- The TeamDocs walkthrough, skill filters, conceptual detection and segmentation overlays, and timeline details support keyboard controls.
+- Safety Monitoring and Rice Classification recordings are silent, locally packaged MP4 transcodes of the GIFs in their linked project repositories. Diagrams elsewhere are labeled illustrations. Existing contact links remain sourced from the portfolio. The resume PDF uses the supplied revision and includes its listed contact details.
+
+## Evidence and limits
+
+The archive’s public URLs, existing publication HTML, and GitHub workflow were checked. Repository README files supported the main case studies and available recordings. The experience title, start date, and education are sourced from the supplied resume. The Diabetes README is blank, and the House Price archive entry has no repository link in the supplied source. The Kidney-Stone experiment links to its portfolio technical note. Brain MRI and PCB projects were absent from the source inventory.
+
+The page shows documented implementation and validation status. Live model-provider integration, model benchmarks, all external profile endpoints, and real-device Core Web Vitals require separate verification. The Three.js renderer is delivered in a separate chunk and may trigger Vite’s size advisory.
+
+## Verification
+
+- Clean `npm ci`, Oxlint, and the production TypeScript/Vite build passed.
+- A static HTTP server served the build from the exact GitHub Pages repository subpath. Chromium checked all 13 content routes, direct case-study refresh, the 404 page, sitemap and social image.
+- Browser checks exercised the WebGL scene, pulse control, simulated WebGL context loss, navigation, TeamDocs routing, the segmentation overlay, the skill filter, timeline details, assistant questions and unknown-answer handling, the resume download, and the local safety demo asset.
+- Responsive checks covered 320, 390, 768, and 1024 px with reduced motion. The mobile menu was checked below 800 px. With JavaScript disabled, the home content, resume link, and rendered technical article were visible.
