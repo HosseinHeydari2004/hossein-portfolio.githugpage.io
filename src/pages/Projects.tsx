@@ -1,27 +1,19 @@
-import Divider from '../components/Divider'
 import ProjectCard from '../components/ProjectCard'
-import { projects } from '../data/projects'
+import { featuredProjects, projects } from '../data/projects'
 
 export default function Projects() {
   return (
-    <section className="projects-page">
-      <div className="container">
-        <div className="section-head">
-          <span className="eyebrow">آرشیو</span>
-          <h2>همه‌ی پروژه‌ها</h2>
-          <p>
-            از سامانه‌های صنعتی چندبخشی تا نوت‌بوک‌های کوچک روی کگل — هر پروژه سطح تکمیل و پشته‌ی فنی
-            خودش را دارد.
-          </p>
-        </div>
+    <section className="page container">
+      <header className="page-heading">
+        <h1>Projects</h1>
+        <p>Document retrieval, agent workflows, and applied machine learning.</p>
+      </header>
+      <div className="feature-grid">
+        {featuredProjects.map((project) => <ProjectCard key={project.slug} project={project} />)}
       </div>
-      <Divider />
-      <div className="container">
-        <div className="project-grid">
-          {projects.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
-          ))}
-        </div>
+      <h2 className="archive-heading">More projects</h2>
+      <div className="archive-grid">
+        {projects.filter((project) => !project.details).map((project) => <ProjectCard key={project.slug} project={project} />)}
       </div>
     </section>
   )

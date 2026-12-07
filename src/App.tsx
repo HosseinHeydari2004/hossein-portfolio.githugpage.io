@@ -1,24 +1,81 @@
-import { Routes, Route } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useRef } from 'react'
+import { Link, Routes, Route, useLocation } from 'react-router-dom'
 import Nav from './components/Nav'
 import Home from './pages/Home'
-import Projects from './pages/Projects'
-import Article from './pages/Article'
+import { profile } from './data/profile'
+import { featuredProjects } from './data/projects'
+import { pageMetadata, pagesSite } from './data/site'
+import { diceLoss } from './data/writing'
+
+const Projects = lazy(() => import('./pages/Projects'))
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail'))
+const Article = lazy(() => import('./pages/Article'))
 
 export default function App() {
+  const { pathname, hash } = useLocation()
+  const mainRef = useRef<HTMLElement>(null)
+  const previous = useRef<string | null>(null)
+
+  useEffect(() => {
+    const path = pathname.replace(/\/$/, '') || '/'
+    const metadata = pageMetadata.find((page) => page.path === path)
+    document.title = metadata?.title ?? 'Page not found | Hossein Heydari'
+    document.querySelector('meta[name="description"]')?.setAttribute('content', metadata?.description ?? '')
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title)
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', metadata?.description ?? '')
+    const canonical = document.querySelector('link[rel="canonical"]')
+    if (canonical && metadata) {
+      const url = `${pagesSite}${path === '/' ? '/' : `${path}/`}`
+      canonical.setAttribute('href', url)
+      document.querySelector('meta[property="og:url"]')?.setAttribute('content', url)
+    }
+
+    const location = pathname + hash
+    if (previous.current === location) return
+    const initial = previous.current === null
+    previous.current = location
+
+    const target = hash && document.getElementById(hash.slice(1))
+    if (target) {
+      target.setAttribute('tabindex', '-1')
+      target.focus({ preventScroll: true })
+      target.scrollIntoView()
+    } else if (!initial) {
+      mainRef.current?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    }
+  }, [pathname, hash])
+
   return (
     <>
+      <a href="#main-content" className="skip-link" onClick={(event) => {
+        event.preventDefault()
+        mainRef.current?.focus()
+      }}>Skip to content</a>
       <Nav />
-      <main>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/notes/dice-loss" element={<Article />} />
-        </Routes>
+      <main id="main-content" ref={mainRef} tabIndex={-1}>
+        <Suspense fallback={<p className="container loading" role="status">Loading page…</p>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/projects" element={<Projects />} />
+            {featuredProjects.map((project) => (
+              <Route key={project.slug} path={`/projects/${project.slug}`} element={<ProjectDetail project={project} />} />
+            ))}
+            <Route path={diceLoss.path} element={<Article />} />
+            <Route path="*" element={
+              <section className="page container">
+                <h1>Page not found</h1>
+                <p>The requested page could not be found.</p>
+                <Link to="/" className="text-link"><span className="arrow arrow-back" aria-hidden="true" /> Back to home</Link>
+              </section>
+            } />
+          </Routes>
+        </Suspense>
       </main>
       <footer className="site-footer">
         <div className="container footer-inner">
-          <span>© {new Date().getFullYear()} حسین حیدری</span>
-          <span className="eyebrow">Built with React · TypeScript · MDX · KaTeX</span>
+          <span>© {new Date().getFullYear()} {profile.name}</span>
+          <a href={profile.github}>GitHub <span className="arrow arrow-external" aria-hidden="true" /></a>
         </div>
       </footer>
     </>

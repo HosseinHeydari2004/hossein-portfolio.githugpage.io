@@ -1,32 +1,23 @@
-# React + TypeScript + Vite
+# Hossein Heydari · AI Engineering Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An English-language portfolio built with React, TypeScript, Vite, and React Router. Project and contact data live in `src/data/`. The Dice & Combo Loss note lives in `src/content/articles/` and uses MDX with build-time KaTeX rendering.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Requires Node.js 24 and npm.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm ci
+npm run dev
+npm run lint
+npm run build
+npm run preview
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the URL Vite prints with the repository base path, `/hossein-portfolio.githugpage.io/`.
+
+## GitHub Pages
+
+In the repository’s **Settings → Pages**, select **GitHub Actions** as the source. The existing workflow builds and publishes `dist/` on pushes to `main` or manual runs. The production build writes an HTML entry with its own metadata for every portfolio route and a `404.html` entry for unmatched URLs. This supports opening or refreshing nested pages on static hosting.
+
+When changing the deployment location, update the Vite `base` in `vite.config.ts` and the public URL in `src/data/site.ts`. React Router takes its base path directly from Vite.

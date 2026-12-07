@@ -1,70 +1,113 @@
+import { profile } from './profile.ts'
+
 export type Project = {
   slug: string
   title: string
-  titleEn: string
+  field: string
   description: string
   stack: string[]
   status: string
   href?: string
-  featured?: boolean
+  note?: string
+  details?: { contribution: string; approach: string; validation: string }
 }
 
 export const projects: Project[] = [
   {
+    slug: 'teamdocs-ai',
+    title: 'TeamDocs AI',
+    field: 'Agentic RAG',
+    description: 'An engineering knowledge assistant that answers from team documentation with citations and reads GitHub issues and pull requests through MCP.',
+    stack: ['Python', 'LangChain', 'ChromaDB', 'GitHub MCP', 'FastAPI'],
+    status: 'Prototype · Live validation pending',
+    href: `${profile.github}/TeamDocs-AI`,
+    details: {
+      contribution: 'Built the document-grounded assistant and integrated a read-only GitHub MCP agent to help developers find answers across runbooks, repository documentation, issues, and pull requests.',
+      approach: 'A main agent routes questions to document search, GitHub, or both. The retrieval pipeline combines dense search and BM25 with reciprocal rank fusion. Citation markers link each answer to retrieved passages. The GitHub integration limits tools to read-only operations.',
+      validation: 'The repository documents local integration checks and a DeepEval run that exposed weaknesses in retrieval relevance. Live model-provider integration and end-to-end checks against GitHub with valid credentials remain pending.',
+    },
+  },
+  {
+    slug: 'chemlib-ai',
+    title: 'ChemLib AI',
+    field: 'Multilingual RAG',
+    description: 'A chemistry library assistant that searches Persian and English sources, including scanned books, and answers with book and page citations.',
+    stack: ['BGE-M3', 'ChromaDB', 'FastAPI', 'NiceGUI', 'Docker'],
+    status: 'University demo · Mock-based tests',
+    href: `${profile.organization}/ChemLib-AI`,
+    details: {
+      contribution: 'Led the volunteer LLM workstream and contributed to the design and development of the library assistant.',
+      approach: 'The ingestion pipeline uses a PDF’s text layer where available and runs OCR on scanned pages. Local BGE-M3 embeddings feed a Chroma index. A relevance threshold gates generation, source comparisons retrieve from each book independently, and private uploads have a session-only mode.',
+      validation: 'The repository documents a university demo and pytest coverage using mocks. The current NiceGUI app uses the retrieval and ingestion layers directly. FastAPI provides a separate interface for external clients.',
+    },
+  },
+  {
+    slug: 'smartdocs-rag',
+    title: 'SmartDocs-RAG',
+    field: 'Metadata-aware search',
+    description: 'A document search project that narrows retrieval by source metadata to answer questions across PDFs, Word documents, Markdown, and scans.',
+    stack: ['LangChain', 'ChromaDB', 'Tesseract', 'FastAPI', 'Streamlit'],
+    status: 'Implemented · Local setup documented',
+    href: `${profile.github}/SmartDocs-RAG`,
+    details: {
+      contribution: 'Published a document ingestion and retrieval project with a FastAPI backend and a Streamlit interface.',
+      approach: 'Ingested chunks retain metadata such as filename, page, or heading. Hugging Face embeddings and Chroma support similarity search with optional metadata filters. Tesseract handles scanned material, and the answer includes supporting sources.',
+      validation: 'The repository includes Docker and local setup instructions. The API is designed around one worker because background job state and the session API key live in process memory.',
+    },
+  },
+  {
     slug: 'safety-monitoring',
-    title: 'سامانه پایش ایمنی انبار',
-    titleEn: 'Warehouse Safety Monitoring System (IAI-001)',
-    description:
-      'ترکیب تشخیص اشیا با YOLOv8، یک موتور قانون برای رخدادهای ایمنی، و یک مدل زبانی Qwen2.5 که به‌صورت محلی روی سرور اجرا می‌شود و گزارش HSE فارسی تولید می‌کند؛ پشت‌صحنه با FastAPI و رابط با Gradio.',
-    stack: ['YOLOv8', 'Rule Engine', 'Qwen2.5', 'FastAPI', 'Gradio', 'Pydantic'],
-    status: 'در حال توسعه · AI Builders Iran',
-    featured: true,
+    title: 'Safety Monitoring System',
+    field: 'Computer vision & LLMs',
+    description: 'An open-source workplace safety prototype that pairs YOLOv8 detections with a rules engine and an LLM reporting layer.',
+    stack: ['YOLOv8', 'OpenCV', 'FastAPI'],
+    status: 'Team prototype',
+    href: `${profile.organization}/IAI-001-Safety-Monitoring-System`,
   },
   {
     slug: 'ml-lablator',
-    title: 'آزمایشگاه یادگیری ماشین (ML_Lablator)',
-    titleEn: 'Data Science Laboratory — Streamlit ML Tool',
-    description:
-      'ابزار چندصفحه‌ای Streamlit برای تحلیل اکتشافی داده، پیش‌پردازش، آموزش مدل و ارزیابی؛ شامل خوشه‌بندی تعاملی، منحنی یادگیری با باند انحراف‌معیار، و دانلود مستقیم تمام نمودارها.',
-    stack: ['Streamlit', 'scikit-learn', 'Matplotlib', 'Pandas'],
-    status: 'بازآرایی و افزودن قابلیت کامل شد',
-    featured: true,
+    title: 'Data Science Laboratory',
+    field: 'Applied machine learning',
+    description: 'A Streamlit interface for exploring tabular data, configuring preprocessing and training pipelines, and comparing model results.',
+    stack: ['Streamlit', 'Pandas', 'scikit-learn'],
+    status: 'Implemented',
+    href: `${profile.github}/Data-Science-Laboratory`,
   },
   {
     slug: 'kidney-stone-segmentation',
-    title: 'قطعه‌بندی تصاویر پزشکی سنگ کلیه',
-    titleEn: 'Kidney Stone Medical Image Segmentation',
-    description:
-      'پروژه گروهی به سرپرستی من با معماری‌های U-Net، U-Net++ و YOLOv8-seg؛ بهینه‌سازی با Dice و Combo Loss، و نمایش نتایج در دمویی با Gradio/Streamlit.',
-    stack: ['U-Net', 'U-Net++', 'YOLOv8-seg', 'Dice Loss'],
-    status: 'سرپرست تیم · ۳ نفره',
-    featured: true,
+    title: 'Kidney-Stone Segmentation',
+    field: 'Computer vision',
+    description: 'A team experiment with U-Net and U-Net++ that explored Dice and combined loss functions for a small foreground class.',
+    stack: ['U-Net', 'U-Net++', 'Dice Loss'],
+    status: 'Team experiment',
+    note: '/notes/dice-loss',
   },
   {
     slug: 'rice-classification',
-    title: 'دسته‌بندی انواع برنج',
-    titleEn: 'Rice Type Classification',
-    description:
-      'خط لوله بینایی کامپیوتری با PyTorch از پایه برای ۵ رقم برنج، با معماری CNN اختصاصی (BaseModel6_pt) و دموی Streamlit.',
-    stack: ['PyTorch', 'CNN', 'Streamlit', 'Kaggle'],
-    status: 'تکمیل‌شده',
+    title: 'Rice Grain Classification',
+    field: 'Computer vision',
+    description: 'A PyTorch CNN for five rice varieties, with a FastAPI inference service, a Streamlit demo, and classical computer vision analysis.',
+    stack: ['PyTorch', 'OpenCV', 'FastAPI'],
+    status: 'Implemented · Demo in repository',
+    href: `${profile.github}/rice-grain-classification`,
   },
   {
     slug: 'diabetes-prediction',
-    title: 'پیش‌بینی دیابت',
-    titleEn: 'Diabetes Prediction',
-    description: 'خط لوله یادگیری ماشین شامل EDA، مهندسی ویژگی، آموزش و ارزیابی مدل.',
-    stack: ['scikit-learn', 'Pandas', 'EDA'],
-    status: 'تکمیل‌شده',
-    href: 'https://github.com/HosseinHeydari2004',
+    title: 'Diabetes Prediction',
+    field: 'Applied machine learning',
+    description: 'A modeling exercise covering exploratory analysis, feature engineering, training, and evaluation.',
+    stack: ['scikit-learn', 'Pandas'],
+    status: 'Practice project',
+    href: `${profile.github}/Diabetes`,
   },
   {
     slug: 'house-price',
-    title: 'پیش‌بینی قیمت مسکن',
-    titleEn: 'House Price Prediction',
-    description: 'پروژه رگرسیون با XGBoost و مهندسی ویژگی، همراه با تنظیم دقیق ابرپارامترها.',
-    stack: ['XGBoost', 'scikit-learn', 'Hyperparameter Tuning'],
-    status: 'تکمیل‌شده',
-    href: 'https://github.com/HosseinHeydari2004',
+    title: 'House Price Prediction',
+    field: 'Applied machine learning',
+    description: 'A regression exercise using XGBoost, feature engineering, and hyperparameter tuning.',
+    stack: ['XGBoost', 'scikit-learn'],
+    status: 'Portfolio archive',
   },
 ]
+
+export const featuredProjects = projects.filter((project) => project.details)

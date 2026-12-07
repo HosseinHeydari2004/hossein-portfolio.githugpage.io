@@ -1,43 +1,27 @@
-export const meta = {
-  title: 'چرا Dice Loss برای قطعه‌بندی سنگ کلیه بهتر از Cross-Entropy عمل می‌کند',
-  titleEn: 'Dice & Combo Loss for Kidney-Stone Segmentation',
-  date: '۱۴۰۴',
-  tags: ['Segmentation', 'U-Net', 'Loss Functions'],
-  summary:
-    'یادداشتی کوتاه درباره‌ی دلیل انتخاب Dice Loss و ترکیب آن با Cross-Entropy در پروژه‌ی قطعه‌بندی سنگ کلیه.',
-}
+In kidney-stone segmentation, the target may cover only a small fraction of the image. When positive pixels are rare, the background can dominate the aggregate pixel-wise cross-entropy loss. A model can then miss the stone while still predicting most pixels correctly.
 
-در پروژه‌ی قطعه‌بندی تصاویر سنگ کلیه، ناحیه‌ی هدف (سنگ) معمولاً بخش بسیار کوچکی از کل تصویر است.
-وقتی کلاس مثبت این‌قدر کم‌تعداد باشد، از دست دادن (loss) مبتنی بر Cross-Entropy پیکسل‌به‌پیکسل به‌راحتی
-با پیش‌بینی «پس‌زمینه برای همه‌جا» فریب می‌خورد، چون بیشتر پیکسل‌ها همین‌طور هم پس‌زمینه‌اند.
+## The Dice coefficient
 
-## ضریب Dice
-
-ضریب Dice شباهت دو مجموعه‌ی $A$ (پیش‌بینی) و $B$ (برچسب واقعی) را این‌طور می‌سنجد:
+The Dice coefficient measures overlap between the predicted foreground $A$ and the reference mask $B$.
 
 $$
-\text{Dice}(A, B) = \frac{2\,|A \cap B|}{|A| + |B|}
+\operatorname{Dice}(A,B) = \frac{2\,|A \cap B|}{|A| + |B|}
 $$
 
-برای خروجی پیوسته‌ی شبکه به‌جای مجموعه‌های گسسته، این را با جمع پیکسلی بازنویسی می‌کنیم:
+For continuous network outputs, the corresponding soft Dice loss uses a sum over pixels.
 
 $$
-\mathcal{L}_{\text{Dice}} = 1 - \frac{2 \sum_{i} p_i g_i + \varepsilon}{\sum_{i} p_i + \sum_{i} g_i + \varepsilon}
+\mathcal{L}_{\text{Dice}} = 1 - \frac{2\sum_i p_i g_i + \varepsilon}{\sum_i p_i + \sum_i g_i + \varepsilon}
 $$
 
-که در آن $p_i$ احتمال پیش‌بینی‌شده و $g_i$ برچسب واقعی هر پیکسل است، و $\varepsilon$ فقط برای پایداری عددی
-(جلوگیری از تقسیم بر صفر) اضافه می‌شود. این تابع مستقیماً روی هم‌پوشانی بهینه می‌شود، نه روی شمارش
-تک‌تک پیکسل‌ها؛ بنابراین به عدم توازن کلاس‌ها حساسیت کمتری دارد.
+Here $p_i$ is the predicted foreground probability, $g_i$ is the reference foreground label, and $\varepsilon$ keeps the denominator nonzero when both masks are empty. This objective measures foreground overlap at the region level.
 
-## چرا Combo Loss
+## Combining Dice and cross-entropy
 
-در عمل، تنها Dice Loss هم گرادیان‌های ناپایداری در ابتدای آموزش تولید می‌کند (وقتی هنوز هیچ هم‌پوشانی‌ای
-شکل نگرفته). ترکیب آن با Cross-Entropy این مشکل را برطرف می‌کند:
+Early in training, the soft Dice signal can be weak or unstable when predicted and reference masks barely overlap. Cross-entropy contributes a pixel-level training signal even in that regime. The combined objective balances the two terms.
 
 $$
-\mathcal{L}_{\text{Combo}} = \alpha \cdot \mathcal{L}_{\text{CE}} + (1 - \alpha) \cdot \mathcal{L}_{\text{Dice}}
+\mathcal{L}_{\text{Combo}} = \alpha\,\mathcal{L}_{\text{CE}} + (1 - \alpha)\,\mathcal{L}_{\text{Dice}}
 $$
 
-در پروژه از $\alpha \approx 0.4$ استفاده شد؛ وزن بیشتر روی Dice، اما با کمک Cross-Entropy برای
-پایدارسازی یادگیری اولیه. این ترکیب روی معماری‌های U-Net و U-Net++ آزمایش شد و در مقایسه با
-Cross-Entropy خالص، هم‌گرایی سریع‌تر و IoU نهایی بالاتری روی ناحیه‌ی سنگ به‌دست داد.
+In our experiments with U-Net and U-Net++, we used $\alpha \approx 0.4$, placing more weight on Dice. We observed faster convergence and higher final intersection over union (IoU) for the stone region compared with cross-entropy alone in those runs. That observation applies to this project’s setup. The mixing weight remains a hyperparameter to tune for each dataset.
