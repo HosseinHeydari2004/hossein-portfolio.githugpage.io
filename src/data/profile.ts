@@ -8,8 +8,10 @@ export const profile = {
 }
 
 export const expertise = [
-  { title: 'Retrieval & document intelligence', items: 'Hybrid retrieval, multilingual embeddings, ChromaDB, OCR, document ingestion' },
-  { title: 'LLMs & agent workflows', items: 'LangChain, GitHub MCP, Hugging Face Transformers, Pydantic structured outputs' },
-  { title: 'Backend, testing & packaging', items: 'Python, FastAPI, pytest, Docker, Git' },
-  { title: 'Applied ML & computer vision', items: 'PyTorch, scikit-learn, NumPy, OpenCV' },
+  { title: 'LLM engineering', items: 'LangChain, Hugging Face Transformers, Pydantic structured outputs' },
+  { title: 'RAG and information retrieval', items: 'Dense search, BM25, reciprocal rank fusion, ChromaDB' },
+  { title: 'AI agents and MCP', items: 'Query routing, read-only GitHub MCP tools' },
+  { title: 'Document intelligence', items: 'Multilingual embeddings, BGE-M3, OCR, document ingestion' },
+  { title: 'Backend and deployment', items: 'Python, FastAPI, pytest, Docker' },
+  { title: 'Machine learning and computer vision', items: 'PyTorch, scikit-learn, NumPy, OpenCV' },
 ]

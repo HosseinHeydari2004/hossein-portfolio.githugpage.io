@@ -9,7 +9,15 @@ export type Project = {
   status: string
   href?: string
   note?: string
-  details?: { contribution: string; approach: string; validation: string }
+  details?: {
+    system: 'teamdocs' | 'chemlib' | 'smartdocs'
+    problem: string
+    role: string
+    contribution: string
+    approach: string
+    decision: string
+    validation: string
+  }
 }
 
 export const projects: Project[] = [
@@ -22,6 +30,10 @@ export const projects: Project[] = [
     status: 'Prototype · Live validation pending',
     href: `${profile.github}/TeamDocs-AI`,
     details: {
+      system: 'teamdocs',
+      problem: 'An engineering question can span a runbook, a pull request, and an issue thread. Teammates need a way to find the relevant evidence and see where an answer came from.',
+      role: 'Built the retrieval assistant and integrated read-only GitHub MCP.',
+      decision: 'Combining lexical and semantic retrieval lets exact technical terms and paraphrased questions use complementary search signals. Read-only MCP tools keep repository writes outside the assistant’s scope.',
       contribution: 'Built the document-grounded assistant and integrated a read-only GitHub MCP agent to help developers find answers across runbooks, repository documentation, issues, and pull requests.',
       approach: 'A main agent routes questions to document search, GitHub, or both. The retrieval pipeline combines dense search and BM25 with reciprocal rank fusion. Citation markers link each answer to retrieved passages. The GitHub integration limits tools to read-only operations.',
       validation: 'The repository documents local integration checks and a DeepEval run that exposed weaknesses in retrieval relevance. Live model-provider integration and end-to-end checks against GitHub with valid credentials remain pending.',
@@ -36,6 +48,10 @@ export const projects: Project[] = [
     status: 'University demo · Mock-based tests',
     href: `${profile.organization}/ChemLib-AI`,
     details: {
+      system: 'chemlib',
+      problem: 'Chemistry references are split across Persian and English sources, and scanned books often lack searchable text. Students need an answer they can verify against its original book and page.',
+      role: 'Led the volunteer LLM workstream and co-developed the library assistant.',
+      decision: 'The ingestion pipeline prefers the existing text layer and uses OCR when a page needs it. A relevance threshold lets the system withhold an answer when retrieval evidence is weak.',
       contribution: 'Led the volunteer LLM workstream and contributed to the design and development of the library assistant.',
       approach: 'The ingestion pipeline uses a PDF’s text layer where available and runs OCR on scanned pages. Local BGE-M3 embeddings feed a Chroma index. A relevance threshold gates generation, source comparisons retrieve from each book independently, and private uploads have a session-only mode.',
       validation: 'The repository documents a university demo and pytest coverage using mocks. The current NiceGUI app uses the retrieval and ingestion layers directly. FastAPI provides a separate interface for external clients.',
@@ -50,6 +66,10 @@ export const projects: Project[] = [
     status: 'Implemented · Local setup documented',
     href: `${profile.github}/SmartDocs-RAG`,
     details: {
+      system: 'smartdocs',
+      problem: 'Mixed document collections frequently contain similar passages in different files. A question about a specific source needs a way to narrow the search and show which document was used.',
+      role: 'Published the ingestion and retrieval project, FastAPI service, and Streamlit interface.',
+      decision: 'Keeping source metadata on each chunk lets callers narrow retrieval without losing the connection between a passage and its source. That same metadata supports source attribution in answers.',
       contribution: 'Published a document ingestion and retrieval project with a FastAPI backend and a Streamlit interface.',
       approach: 'Ingested chunks retain metadata such as filename, page, or heading. Hugging Face embeddings and Chroma support similarity search with optional metadata filters. Tesseract handles scanned material, and the answer includes supporting sources.',
       validation: 'The repository includes Docker and local setup instructions. The API is designed around one worker because background job state and the session API key live in process memory.',

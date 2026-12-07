@@ -1,6 +1,6 @@
 In kidney-stone segmentation, the target may cover only a small fraction of the image. When positive pixels are rare, the background can dominate the aggregate pixel-wise cross-entropy loss. A model can then miss the stone while still predicting most pixels correctly.
 
-## The Dice coefficient
+<h2 id="dice-coefficient">The Dice coefficient</h2>
 
 The Dice coefficient measures overlap between the predicted foreground $A$ and the reference mask $B$.
 
@@ -16,7 +16,7 @@ $$
 
 Here $p_i$ is the predicted foreground probability, $g_i$ is the reference foreground label, and $\varepsilon$ keeps the denominator nonzero when both masks are empty. This objective measures foreground overlap at the region level.
 
-## Combining Dice and cross-entropy
+<h2 id="combo-loss">Combining Dice and cross-entropy</h2>
 
 Early in training, the soft Dice signal can be weak or unstable when predicted and reference masks barely overlap. Cross-entropy contributes a pixel-level training signal even in that regime. The combined objective balances the two terms.
 

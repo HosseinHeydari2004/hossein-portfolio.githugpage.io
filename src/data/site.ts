@@ -13,6 +13,11 @@ export const pageMetadata = [
     description: 'Explore TeamDocs AI, ChemLib AI, SmartDocs-RAG, and selected applied machine learning projects.',
   },
   {
+    path: '/writing',
+    title: 'Writing | Hossein Heydari',
+    description: 'Technical notes from Hossein Heydari’s machine learning and AI engineering projects.',
+  },
+  {
     path: diceLoss.path,
     title: `${diceLoss.title} | Hossein Heydari`,
     description: diceLoss.summary,

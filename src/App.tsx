@@ -9,6 +9,7 @@ import { diceLoss } from './data/writing'
 
 const Projects = lazy(() => import('./pages/Projects'))
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'))
+const Writing = lazy(() => import('./pages/Writing'))
 const Article = lazy(() => import('./pages/Article'))
 
 export default function App() {
@@ -61,6 +62,7 @@ export default function App() {
             {featuredProjects.map((project) => (
               <Route key={project.slug} path={`/projects/${project.slug}`} element={<ProjectDetail project={project} />} />
             ))}
+            <Route path="/writing" element={<Writing />} />
             <Route path={diceLoss.path} element={<Article />} />
             <Route path="*" element={
               <section className="page container">
@@ -74,7 +76,7 @@ export default function App() {
       </main>
       <footer className="site-footer">
         <div className="container footer-inner">
-          <span>© {new Date().getFullYear()} {profile.name}</span>
+          <span><strong>{profile.name}</strong> · AI Engineer</span>
           <a href={profile.github}>GitHub <span className="arrow arrow-external" aria-hidden="true" /></a>
         </div>
       </footer>

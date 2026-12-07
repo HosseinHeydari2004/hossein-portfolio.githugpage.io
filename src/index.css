@@ -1,50 +1,59 @@
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./assets/fonts/space-grotesk.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
-  --canvas: #101413;
-  --surface: #151a18;
-  --panel: #191f1c;
-  --line: #303b35;
-  --text: #eef2ed;
-  --muted: #acb8b0;
-  --accent: #a5efcd;
-  --accent-ink: #12251c;
-  --sans: "Inter", "Segoe UI", system-ui, sans-serif;
-  --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
-  --gutter: clamp(20px, 5vw, 72px);
+  --canvas: #101211;
+  --surface: #151815;
+  --panel: #1a1e1a;
+  --line: #333a34;
+  --line-strong: #51604b;
+  --text: #f0f3eb;
+  --muted: #b1b8ae;
+  --accent: #d7f991;
+  --accent-ink: #1a2412;
+  --sans: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --gutter: clamp(16px, 4.7vw, 82px);
+  --max-width: 1280px;
+  --section: clamp(52px, 7.4vw, 110px);
+  --radius: 7px;
+  --duration: 180ms;
+  --ease: cubic-bezier(.25,.7,.25,1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-
 html { scroll-behavior: smooth; }
-
-body {
-  margin: 0;
-  background: var(--canvas);
-  color: var(--text);
-  font: 1rem/1.6 var(--sans);
-  -webkit-font-smoothing: antialiased;
-}
-
+body { margin: 0; background: var(--canvas); color: var(--text); font: 1rem/1.65 var(--sans); }
 #root { display: flex; flex-direction: column; min-height: 100vh; }
 main { flex: 1; }
 main:focus, section[tabindex="-1"]:focus { outline: none; }
-section[id] { scroll-margin-top: 104px; }
-
+[id] { scroll-margin-top: 114px; }
 a { color: inherit; text-decoration: none; }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 h1, h2, h3, p, figure, dl, dd { margin: 0; }
-h1, h2, h3 { line-height: 1.12; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; }
 p { color: var(--muted); }
-strong { color: var(--text); font-weight: 600; }
+strong { color: var(--text); font-weight: 700; }
 ::selection { color: var(--accent-ink); background: var(--accent); }
 
-.container { width: min(100% - var(--gutter) * 2, 1240px); margin-inline: auto; }
-.narrow { max-width: 760px; }
-
+.container { width: min(100% - var(--gutter) * 2, var(--max-width)); margin-inline: auto; }
 .eyebrow {
   color: var(--accent);
-  font: 500 0.73rem/1.55 var(--mono);
+  font: 500 0.73rem/1.45 var(--mono);
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -61,32 +70,19 @@ strong { color: var(--text); font-weight: 600; }
 }
 .skip-link:focus { transform: none; }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; }
-}
-
 .arrow {
   position: relative;
   display: inline-block;
-  flex: 0 0 auto;
-  width: 0.8em;
-  height: 0.8em;
-  vertical-align: 0.015em;
+  flex: none;
+  width: 0.85em;
+  height: 0.85em;
+  vertical-align: middle;
 }
-.arrow::before, .arrow::after {
-  content: "";
-  position: absolute;
-}
-.arrow::before {
-  top: 50%;
-  left: 0;
-  right: 0;
-  border-top: 1.5px solid currentColor;
-}
+.arrow::before, .arrow::after { content: ""; position: absolute; }
+.arrow::before { top: 50%; left: 0; right: 0; border-top: 1.5px solid currentColor; }
 .arrow::after {
-  width: 62%;
-  height: 62%;
+  width: 60%;
+  height: 60%;
   right: 1px;
   top: 50%;
   border-right: 1.5px solid currentColor;
@@ -96,3 +92,11 @@ strong { color: var(--text); font-weight: 600; }
 .arrow-external { transform: rotate(-45deg); }
 .arrow-down { transform: rotate(90deg); }
 .arrow-back { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
