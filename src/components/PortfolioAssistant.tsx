@@ -16,13 +16,14 @@ function answer(question: string): Answer {
     copy: `${experience.title} at ${experience.organization} since ${experience.start}. ${experience.summary}`,
     links: [{ label: 'Experience', to: '/#experience' }],
   }
-  const exact = projects.filter((project) => query.includes(project.title.toLowerCase()) ||
-    project.stack.some((tech) => query.includes(tech.toLowerCase())))
-  const matches = exact.length ? exact : projects.filter((project) =>
+  const byName = projects.filter((project) => query.includes(project.title.toLowerCase()) ||
+    (project.slug === 'rag-tutorial' && /rag tutorial/.test(query)) ||
+    (project.slug === 'brain-mri-tumor-analysis' && /brain mri/.test(query)))
+  const byTechnology = projects.filter((project) => project.stack.some((tech) => query.includes(tech.toLowerCase())))
+  const matches = byName.length ? byName : byTechnology.length ? byTechnology : projects.filter((project) =>
     (/rag|retrieval|llm/.test(query) && (/rag|retrieval/i.test(project.field) || project.slug === 'safety-monitoring' && /llm/.test(query))) ||
-    (/vision|segmentation|medical|\bcv\b/.test(query) && (
-      /vision/.test(project.field.toLowerCase()) || project.slug === 'kidney-stone-segmentation'
-    ) && (!/medical|segmentation/.test(query) || project.slug === 'kidney-stone-segmentation')))
+    (/medical|segmentation|\bmri\b/.test(query) && ['brain-mri-tumor-analysis', 'kidney-stone-segmentation'].includes(project.slug)) ||
+    (/vision|\bcv\b/.test(query) && /vision/i.test(project.field)))
   if (matches.length) return {
     copy: matches.map((project) => `${project.title}. ${project.description}`).join(' '),
     links: matches.map((project) => ({ label: project.title, to: `/projects/${project.slug}/` })),

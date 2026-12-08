@@ -4,7 +4,7 @@ import type { Project } from '../data/projects'
 import ProjectVisual from './ProjectVisual'
 
 function tilt(event: PointerEvent<HTMLElement>) {
-  if (event.pointerType === 'touch' || !matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return
+  if (event.pointerType === 'touch' || !matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return
   const { currentTarget: card, clientX, clientY } = event
   const bounds = card.getBoundingClientRect()
   const x = (clientX - bounds.left) / bounds.width
@@ -19,16 +19,18 @@ export default function ProjectCard({ project, level = 'h3' }: { project: Projec
   const Heading = level
 
   return (
-    <article className={`project project-${project.details?.system ?? 'archive'}`} onPointerMove={tilt} onPointerLeave={(event) => {
+    <article data-motion="card" className={`project project-${project.details?.system ?? project.slug}`} onPointerMove={tilt} onPointerLeave={(event) => {
       event.currentTarget.style.removeProperty('--tilt-x')
       event.currentTarget.style.removeProperty('--tilt-y')
+      event.currentTarget.style.removeProperty('--glow-x')
+      event.currentTarget.style.removeProperty('--glow-y')
     }}>
       <ProjectVisual project={project} />
       <div className="project-copy">
         <p className="eyebrow">{project.field}</p>
         <Heading><Link to={`/projects/${project.slug}/`}>{project.title}</Link></Heading>
         <p>{project.description}</p>
-        <p className="project-status"><i aria-hidden="true" />{project.status}</p>
+        <p className="project-status" data-status={project.status}><i aria-hidden="true" />{project.status}</p>
         <ul className="tech-tags">{project.stack.map((item) => <li key={item}>{item}</li>)}</ul>
         <div className="project-links">
           <Link className="text-link" to={`/projects/${project.slug}/`} aria-label={`Read the ${project.title} case study`}>Case study <span className="arrow" aria-hidden="true" /></Link>

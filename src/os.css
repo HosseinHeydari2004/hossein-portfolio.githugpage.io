@@ -58,12 +58,10 @@ button { color: inherit; cursor: pointer; }
 .hero-secondary a { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; color: var(--muted); font-size: .85rem; }
 .hero-secondary a:hover { color: var(--accent); }
 .hero-edge { display: flex; justify-content: space-between; gap: 15px; align-items: center; color: var(--muted); font: .71rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .10em; border-top: 1px solid #ffffff13; }
-.hero-edge a, .system-status { display: flex; gap: 9px; align-items: center; min-height: 51px; }
+.hero-edge a { display: flex; gap: 9px; align-items: center; min-height: 51px; }
 .hero-edge a:hover { color: var(--text); }
 .hero-edge a span { color: var(--accent); font-size: 1.15rem; }
-.system-status i, .core-caption i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--cyan); }
-.hero-copy { animation: title-in 680ms var(--ease) both; }
-@keyframes title-in { from { opacity: .25; transform: translateY(14px); clip-path: inset(0 0 8%); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+.core-caption i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--cyan); }
 
 .core-frame { isolation: isolate; position: relative; border: 1px solid #7d89bf36; border-radius: 14px; background: #090c19; overflow: hidden; }
 .core-caption { display: flex; gap: 12px; justify-content: space-between; align-items: center; padding: 14px 17px; color: var(--muted); font: .65rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid #7d89bf26; }
@@ -95,8 +93,6 @@ button { color: inherit; cursor: pointer; }
 
 .section-heading { border-color: #ffffff19; }
 .section h2 > span, .contact h2 > span { color: var(--accent); }
-.in-view > .section-heading, .in-view > .container > .section-heading { animation: section-in 550ms var(--ease) both; }
-@keyframes section-in { from { transform: translateY(10px); opacity: .45; } to { transform: none; opacity: 1; } }
 .project-showcase, .archive-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(13px, 2vw, 25px); padding-top: 24px; }
 .archive-grid { border-top: 1px solid var(--line); }
 .archive-heading { font-size: clamp(1.85rem, 3vw, 2.85rem); margin-block: 65px 16px; }

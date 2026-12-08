@@ -2,9 +2,13 @@ import { useState } from 'react'
 import type { Project } from '../data/projects'
 import Architecture from './Architecture'
 import SegmentationLayers from './SegmentationLayers'
+import ResearchVisual from './ResearchVisual'
 
 export default function ProjectVisual({ project, interactive = false }: { project: Project; interactive?: boolean }) {
   const [overlay, setOverlay] = useState(true)
+  if (project.slug === 'brain-mri-tumor-analysis' || project.slug === 'rag-tutorial' || project.slug === 'documind') {
+    return <ResearchVisual slug={project.slug} interactive={interactive} />
+  }
   if (project.details) return <Architecture system={project.details.system} interactive={interactive && project.details.system === 'teamdocs'} />
   if (project.slug === 'kidney-stone-segmentation') return <SegmentationLayers interactive={interactive} />
   if (project.slug === 'safety-monitoring' || project.slug === 'rice-classification') {

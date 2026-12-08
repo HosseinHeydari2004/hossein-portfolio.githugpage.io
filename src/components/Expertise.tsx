@@ -5,11 +5,11 @@ import { projects } from '../data/projects'
 
 const clusters = [
   { label: 'LLM engineering', x: 24, y: 17, related: ['teamdocs-ai', 'chemlib-ai'] },
-  { label: 'RAG & retrieval', x: 76, y: 17, related: ['teamdocs-ai', 'chemlib-ai', 'smartdocs-rag'] },
+  { label: 'RAG & retrieval', x: 76, y: 17, related: ['documind', 'rag-tutorial', 'teamdocs-ai', 'chemlib-ai'] },
   { label: 'Agents & MCP', x: 19, y: 50, related: ['teamdocs-ai'] },
-  { label: 'Document AI', x: 81, y: 50, related: ['chemlib-ai', 'smartdocs-rag'] },
+  { label: 'Document AI', x: 81, y: 50, related: ['documind', 'chemlib-ai', 'smartdocs-rag'] },
   { label: 'Backend', x: 24, y: 83, related: ['smartdocs-rag', 'safety-monitoring'] },
-  { label: 'Vision & ML', x: 76, y: 83, related: ['rice-classification', 'kidney-stone-segmentation', 'safety-monitoring'] },
+  { label: 'Vision & ML', x: 76, y: 83, related: ['brain-mri-tumor-analysis', 'safety-monitoring', 'kidney-stone-segmentation'] },
 ]
 
 const technologyProjects: Record<string, string[]> = {
@@ -25,14 +25,14 @@ const technologyProjects: Record<string, string[]> = {
   'Multilingual embeddings': ['chemlib-ai'],
   'BGE-M3': ['chemlib-ai'],
   OCR: ['chemlib-ai', 'smartdocs-rag'],
-  'document ingestion': ['teamdocs-ai', 'chemlib-ai', 'smartdocs-rag'],
+  'document ingestion': ['documind', 'rag-tutorial', 'teamdocs-ai', 'chemlib-ai', 'smartdocs-rag'],
   Python: ['teamdocs-ai', 'smartdocs-rag', 'rice-classification'],
   FastAPI: ['teamdocs-ai', 'chemlib-ai', 'smartdocs-rag', 'safety-monitoring', 'rice-classification'],
   pytest: ['chemlib-ai'],
   Docker: ['teamdocs-ai', 'chemlib-ai', 'smartdocs-rag', 'rice-classification'],
-  PyTorch: ['rice-classification'],
+  PyTorch: ['brain-mri-tumor-analysis', 'rice-classification'],
   'scikit-learn': ['ml-lablator', 'diabetes-prediction'],
-  OpenCV: ['safety-monitoring', 'rice-classification'],
+  OpenCV: ['brain-mri-tumor-analysis', 'safety-monitoring', 'rice-classification'],
 }
 
 export default function Expertise() {

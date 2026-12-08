@@ -3,6 +3,7 @@ import type { ComponentType } from 'react'
 import { Link, Routes, Route, useLocation } from 'react-router-dom'
 import Nav from './components/Nav'
 import PointerEffects from './components/PointerEffects'
+import ScrollMotion from './components/ScrollMotion'
 import Home from './pages/Home'
 import { profile } from './data/profile'
 import { projects } from './data/projects'
@@ -68,6 +69,7 @@ export default function App({ views = lazyViews }: { views?: RouteViews }) {
       }}>Skip to content</a>
       <Nav />
       <PointerEffects />
+      <ScrollMotion />
       <main id="main-content" ref={mainRef} tabIndex={-1}>
         <Suspense fallback={<p className="container loading" role="status">Loading page…</p>}>
           <Routes>

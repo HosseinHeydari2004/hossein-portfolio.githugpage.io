@@ -1,0 +1,215 @@
+.hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 79% 54%, #21496342, transparent 47%);
+}
+
+.hero .core-frame { box-shadow: 0 30px 85px #03060caa; }
+.hero h1 { font-size: clamp(3.2rem, 8.15vw, 8rem); }
+.hero-context { color: #b7c8da; }
+
+.section-heading { position: relative; }
+.section-heading::before {
+  content: '';
+  position: absolute;
+  inset: auto auto -1px 0;
+  width: min(112px, 30%);
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+:is(.text-link, .back-link, .hero-secondary a, .nav-links a) {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: left calc(100% - 5px);
+  background-size: 0 1px;
+  transition: background-size .27s var(--ease), color .2s ease;
+}
+
+:is(.text-link, .back-link, .hero-secondary a, .nav-links a):is(:hover, :focus-visible) {
+  color: var(--accent);
+  text-decoration: none;
+  background-size: 100% 1px;
+}
+
+.project {
+  border-color: #9cacc126;
+  box-shadow: 0 8px 26px #03060d55;
+}
+
+.project .project-copy > .eyebrow { color: #a9bfd5; }
+.project-copy > p:not(.eyebrow, .project-status) { line-height: 1.62; }
+.project-copy .project-links { padding-top: 12px; }
+.project-status[data-status="In Development"] { color: #ead29a; }
+.project-status[data-status="In Development"] i { background: currentColor; box-shadow: none; }
+
+.research-visual {
+  --research-accent: #80dbeb;
+  --research-ink: #14324a;
+  overflow: hidden;
+  color: var(--research-accent);
+  background: #0a131e;
+}
+
+.visual-rag-tutorial { --research-accent: #80dfca; --research-ink: #12392f; }
+.visual-documind { --research-accent: #b9b8ff; --research-ink: #2b254e; }
+.project-brain-mri-tumor-analysis { border-top-color: #80dbeb60; }
+.project-rag-tutorial { border-top-color: #80dfca60; }
+.project-documind { border-top-color: #b9b8ff70; }
+
+.research-visual .architecture-caption span:first-child { color: var(--research-accent); }
+.research-plot {
+  min-height: 210px;
+  display: grid;
+  place-items: center;
+  background-image: radial-gradient(ellipse at center, var(--research-ink), transparent 67%),
+    linear-gradient(#a7b6dc12 1px, transparent 1px),
+    linear-gradient(90deg, #a7b6dc12 1px, transparent 1px);
+  background-size: auto, 21px 21px, 21px 21px;
+  background-position: center;
+}
+
+.project .research-plot { height: clamp(147px, 15vw, 215px); min-height: 0; }
+.project .research-plot > .research-diagram { height: 100%; }
+.research-plot > .research-diagram { height: clamp(190px, 22vw, 310px); width: 100%; }
+.diagram-link, .diagram-sheet, .diagram-nodes { stroke: currentColor; stroke-width: 1.25; }
+.diagram-link { fill: none; stroke-linecap: round; }
+.diagram-sheet, .diagram-nodes { fill: var(--research-ink); }
+.visual-documind .diagram-flow { stroke-dasharray: 4 5; }
+.diagram-labels { fill: currentColor; font: 10px var(--mono); text-anchor: middle; }
+
+.scan-sample {
+  position: relative;
+  height: clamp(180px, 24vw, 280px);
+  aspect-ratio: 338 / 336;
+  overflow: hidden;
+  background: #05080c;
+}
+
+.project .scan-sample { height: clamp(126px, 13vw, 174px); }
+.scan-sample img, .scan-sample svg { display: block; width: 100%; height: 100%; }
+.scan-sample svg { position: absolute; inset: 0; pointer-events: none; }
+.scan-mask { fill: #71efff58; stroke: #8bf3ff; stroke-width: 2; }
+.scan-box { fill: none; stroke: #a7f5ff; stroke-width: 1.4; stroke-dasharray: 4 4; }
+.scan-sweep {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: #b3f8ff;
+  box-shadow: 0 0 8px 2px #46e8ff80;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scan-caption {
+  position: absolute;
+  inset: auto 4px 4px auto;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: #0c1525ed;
+  color: #e2f5ff;
+  font: .66rem/1.35 var(--mono);
+}
+
+.research-case { --line: #2d3e51; }
+.research-case .page-heading h1 { max-width: 17ch; font-size: clamp(2.6rem, 6.4vw, 6rem); }
+.research-case .case-overview { align-items: start; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.research-case .case-facts { background: linear-gradient(145deg, #142236, var(--canvas)); }
+.research-case .case-facts ul { gap: 7px; }
+.research-case .research-visual { isolation: isolate; }
+
+.research-workflow, .research-results, .research-sources {
+  margin-top: clamp(24px, 5vw, 68px);
+}
+
+.research-case :is(.research-workflow, .research-results, .research-sources) h2 {
+  font-size: clamp(1.48rem, 3vw, 2.45rem);
+  letter-spacing: -.043em;
+}
+
+.workflow-stages {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  align-items: start;
+  gap: 10px;
+}
+
+.workflow-stages li {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #111c2a;
+}
+
+.workflow-stages li[data-stage-status="Planned"] { border-style: dashed; }
+.workflow-stages details[open] { background: #152539; border-radius: inherit; }
+.workflow-stages summary {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  padding: 12px 32px 12px 14px;
+  min-height: 56px;
+  cursor: pointer;
+  align-content: center;
+  font-weight: 720;
+  line-height: 1.25;
+}
+
+.workflow-stages summary::-webkit-details-marker { display: none; }
+.workflow-stages summary::after {
+  content: '+';
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  color: var(--accent);
+}
+
+.workflow-stages details[open] summary::after { content: '−'; }
+.stage-status { color: #b6c4d2; font: .66rem/1.5 var(--mono); }
+[data-stage-status="In repository"] .stage-status { color: #91e8ca; }
+[data-stage-status="In progress"] .stage-status { color: #ecd39b; }
+.stage-description { border-top: 1px solid var(--line); padding: 12px 14px; font-size: .86rem; }
+.stage-description .text-link { margin-top: 4px; }
+
+.research-results {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(145deg, #142235, #0d141e);
+  padding: clamp(16px, 3.6vw, 38px);
+}
+
+.research-results dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
+  gap: 14px;
+  margin-block: 20px 10px;
+}
+
+.research-results dl > div { border-left: 1px solid var(--line-strong); padding-left: 13px; }
+.research-results dt { color: var(--muted); font-size: .82rem; }
+.research-results dd { color: var(--accent); font: 650 clamp(1.7rem, 4vw, 2.8rem)/1.2 var(--display); }
+.research-results > p { font-size: .86rem; }
+.research-sources ul { display: flex; flex-wrap: wrap; gap: 2px 20px; padding: 8px 0 0; list-style: none; }
+
+@media (max-width: 720px) {
+  .hero h1 { font-size: clamp(3.2rem, 12.5vw, 5.2rem); }
+  .research-case .case-overview { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 540px) {
+  .project .research-plot { height: clamp(147px, 47vw, 220px); }
+  .project .scan-sample { height: clamp(124px, 42vw, 185px); }
+  .workflow-stages { grid-template-columns: minmax(0, 1fr); }
+}
+
+.research-case .case-recording video {
+  width: min(100%, 854px);
+  aspect-ratio: 854 / 406;
+}

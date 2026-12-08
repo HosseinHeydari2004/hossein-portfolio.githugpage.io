@@ -1,5 +1,25 @@
 import { profile } from './profile.ts'
 
+type Stage = {
+  title: string
+  description: string
+  status?: 'In repository' | 'In progress' | 'Planned'
+  href?: string
+}
+
+type CaseStudy = {
+  workflowTitle: string
+  stages: Stage[]
+  sources: { label: string; href: string }[]
+  results?: { metrics: { label: string; value: string }[]; report: string }
+}
+
+const mriRepo = `${profile.github}/Brain-MRI-Tumor-Analysis`
+const ragRepo = `${profile.github}/RAG-Tutorial-From-Zero-to-Advanced`
+const docuRepo = `${profile.github}/DocuMind`
+const mriReport = `${mriRepo}/blob/main/Report/Brain_Tumor_Classification_Modeling_Report.pdf`
+const ragNotebook = (name: string) => `${ragRepo}/blob/main/notebooks/English/${name}.ipynb`
+
 export type Project = {
   slug: string
   title: string
@@ -12,6 +32,7 @@ export type Project = {
   demo?: string
   recording?: string
   study?: { problem: string; approach: string; pipeline: string[]; validation: string }
+  caseStudy?: CaseStudy
   details?: {
     system: 'teamdocs' | 'chemlib' | 'smartdocs'
     problem: string
@@ -24,6 +45,90 @@ export type Project = {
 }
 
 export const projects: Project[] = [
+  {
+    slug: 'brain-mri-tumor-analysis',
+    title: 'Brain MRI Tumor Analysis',
+    field: 'Computer vision · Medical imaging research',
+    description: 'A two-stage deep learning pipeline that classifies brain MRI images and segments predicted tumor regions through a Streamlit interface and FastAPI.',
+    stack: ['PyTorch', 'Torchvision', 'OpenCV', 'Streamlit', 'FastAPI', 'Docker'],
+    status: 'Research prototype',
+    href: mriRepo,
+    demo: `${mriRepo}/blob/main/Demo/demo_clip.gif`,
+    recording: 'brain-mri-demo.mp4',
+    study: {
+      problem: 'Explore how a single grayscale MRI image can move from classification to a spatially interpretable result in a research demo.',
+      approach: 'A grayscale ResNet34 classifier predicts glioma, meningioma, pituitary tumor, or no tumor. A tumor prediction triggers a ResNet34 encoder with a U-Net 3+-style decoder. The pipeline thresholds the probability map into a binary mask and uses OpenCV to produce overlays, bounding boxes, contours, and localization geometry. Streamlit supports image upload and PNG report export. FastAPI exposes classification, segmentation, and full-analysis endpoints.',
+      pipeline: ['MRI input', 'ResNet34 classification', 'Conditional segmentation', 'Visual report'],
+      validation: 'The repository’s modeling report documents classifier results on the 1,000-image official BRISC 2025 test split. Those metrics apply to classification. The recorded demo shows the segmentation workflow. This is a research prototype for non-clinical use.',
+    },
+    caseStudy: {
+      workflowTitle: 'Inference workflow',
+      stages: [
+        { title: 'MRI input', description: 'Upload a grayscale MRI image in Streamlit or send an image to the FastAPI inference service.', href: `${mriRepo}/blob/main/app/streamlit_app/app.py` },
+        { title: 'Classification', description: 'A grayscale ResNet34 predicts one of four categories. A no-tumor prediction ends the full-analysis path before segmentation.', href: `${mriRepo}/blob/main/src/model.py` },
+        { title: 'Segmentation', description: 'The ResNet34 encoder and U-Net 3+-style decoder fuse features across scales. The resulting probabilities are thresholded into a mask.', href: `${mriRepo}/blob/main/src/utils.py` },
+        { title: 'Visual report', description: 'The app presents the mask and overlay alongside region geometry and offers a PNG report for download.', href: `${mriRepo}/blob/main/src/visualization.py` },
+      ],
+      results: {
+        report: mriReport,
+        metrics: [{ label: 'Classification accuracy', value: '99.30%' }, { label: 'Classification macro F1', value: '99.34%' }, { label: 'BRISC test images', value: '1,000' }],
+      },
+      sources: [{ label: 'Classification modeling report', href: mriReport }, { label: 'FastAPI implementation', href: `${mriRepo}/blob/main/app/api/main.py` }],
+    },
+  },
+  {
+    slug: 'rag-tutorial',
+    title: 'RAG Tutorial — From Zero to Advanced',
+    field: 'Education · Retrieval-augmented generation',
+    description: 'An open, notebook-led RAG course that builds from document ingestion and vector search to cited answers and evaluation.',
+    stack: ['Python', 'Jupyter', 'LangChain', 'sentence-transformers', 'FAISS', 'Chroma', 'RAGAS'],
+    status: 'In Development',
+    href: ragRepo,
+    study: {
+      problem: 'Help learners build an evidence-grounded question-answering system one component at a time and measure what changes as they tune it.',
+      approach: 'The course uses a shared employee handbook example. The notebooks cover parsing, cleaning, metadata, chunking, multilingual embeddings, vector indexes, retrieval, generation with citations, and evaluation. Examples use techniques such as top-k retrieval, metadata filtering, recall@k, MRR, and RAGAS evaluation.',
+      pipeline: ['Ingest documents', 'Build a vector index', 'Retrieve and answer', 'Evaluate changes'],
+      validation: 'The repository lists lessons 00–17 as ready and includes their English notebooks. The hybrid-search notebook is present and labeled in progress. Reranking, advanced RAG topics, and production deployment appear on the roadmap.',
+    },
+    caseStudy: {
+      workflowTitle: 'Learning roadmap',
+      stages: [
+        { title: 'Foundations', description: 'Lessons 00–01 introduce a first grounded answer and the core ideas behind retrieval-augmented generation.', status: 'In repository', href: ragNotebook('00_rag_in_20_lines') },
+        { title: 'Ingestion', description: 'Lessons 02–06 cover loading, parsing, cleaning, metadata, and chunking.', status: 'In repository', href: ragNotebook('06_chunking') },
+        { title: 'RAG pipeline', description: 'Lessons 07–13 connect embeddings, vector databases, indexing, retrieval, and generation with sources.', status: 'In repository', href: ragNotebook('13_full_rag_pipeline') },
+        { title: 'Evaluation', description: 'Lessons 14–17 cover retrieval metrics, evaluation datasets, RAGAS, and A/B experiments.', status: 'In repository', href: ragNotebook('16_ragas') },
+        { title: 'Hybrid search', description: 'Lesson 18 explores combining dense retrieval and BM25 through reciprocal rank fusion.', status: 'In progress', href: ragNotebook('18_hybrid_search') },
+        { title: 'Advanced & deployment', description: 'The roadmap includes reranking, conversational and graph-based RAG, observability, and deployment.', status: 'Planned', href: `${ragRepo}#-lessons` },
+      ],
+      sources: [{ label: 'Notebook collection', href: `${ragRepo}/tree/main/notebooks/English` }, { label: 'Repository evaluation examples', href: `${ragRepo}/tree/main/evaluation_result` }],
+    },
+  },
+  {
+    slug: 'documind',
+    title: 'DocuMind',
+    field: 'Configurable RAG laboratory',
+    description: 'My latest RAG project, an in-development lab for technical docs and PDFs. Its scope includes configurable cleaners, embeddings, retrieval, and evaluation, with a dedicated interface, experiment panel, and deployment workflow.',
+    stack: ['Python', 'LangChain Community', 'PyMuPDF'],
+    status: 'In Development',
+    href: docuRepo,
+    study: {
+      problem: 'Make it possible to see which pipeline choices help a technical-document question return the right passage, cite it, and keep performing over time.',
+      approach: 'The public code includes document loaders, document schemas, and text-cleaning functions. The planned lab gives users control over pipeline settings from document preprocessing to embedding model and retrieval strategy, with a dedicated UI and experiment panel for configuring and comparing runs, viewing evidence behind answers, and tracking evaluation results.',
+      pipeline: ['Load and clean', 'Choose embeddings', 'Compare retrieval strategies', 'Inspect evidence and evaluate', 'Deploy'],
+      validation: 'The repository is actively under development. The ingestion foundation is visible in source. The public roadmap marks the end-to-end answering pipeline, BM25 and hybrid baselines, regression evaluation, observability, and Docker/CI delivery as planned.',
+    },
+    caseStudy: {
+      workflowTitle: 'RAG laboratory architecture',
+      stages: [
+        { title: 'Load & clean', description: 'The public code contains loaders and text cleaners, including whitespace, Unicode, newline, and invisible-character normalization. The planned interface will expose cleaner selection.', status: 'In repository', href: `${docuRepo}/tree/main/src/cleaners` },
+        { title: 'Embedding setup', description: 'The lab is designed to let users select an embedding model and run comparable experiments on the same document collection.', status: 'Planned' },
+        { title: 'Retrieval methods', description: 'The roadmap calls for dense, BM25, and hybrid search baselines, with answers linked to supporting chunks and abstention when evidence is insufficient.', status: 'Planned' },
+        { title: 'UI & evaluation', description: 'The intended experiment panel will configure runs, compare measured retrieval results against a fixed dataset, and track output quality and regressions over time.', status: 'Planned' },
+        { title: 'Deployment', description: 'Docker, CI, and documented deployment are planned for repeatable lab setups.', status: 'Planned' },
+      ],
+      sources: [{ label: 'Public source and modules', href: `${docuRepo}/tree/main/src` }, { label: 'Repository roadmap', href: `${docuRepo}#roadmap` }],
+    },
+  },
   {
     slug: 'teamdocs-ai',
     title: 'TeamDocs AI',
@@ -174,6 +279,9 @@ export const projects: Project[] = [
   },
 ]
 
-export const visionProjects = projects.filter((project) => ['safety-monitoring', 'kidney-stone-segmentation', 'rice-classification'].includes(project.slug))
+const selectedSlugs = new Set([
+  'brain-mri-tumor-analysis', 'rag-tutorial', 'documind', 'teamdocs-ai', 'chemlib-ai', 'safety-monitoring',
+])
 
-export const featuredProjects = projects.filter((project) => project.details)
+export const selectedProjects = projects.filter((project) => selectedSlugs.has(project.slug))
+export const archivedProjects = projects.filter((project) => !selectedSlugs.has(project.slug))

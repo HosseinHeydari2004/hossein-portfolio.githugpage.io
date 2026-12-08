@@ -4,6 +4,8 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import './layout.css'
 import './os.css'
+import './research.css'
+import './motion.css'
 import App from './App.tsx'
 
 const root = document.getElementById('root')!

@@ -10,7 +10,7 @@ export const pageMetadata = [
   {
     path: '/projects',
     title: 'Projects | Hossein Heydari',
-    description: 'Explore TeamDocs AI, ChemLib AI, SmartDocs-RAG, and selected applied machine learning projects.',
+    description: 'Explore Brain MRI Tumor Analysis, the RAG Tutorial, DocuMind, and other applied AI engineering projects.',
   },
   {
     path: '/writing',
